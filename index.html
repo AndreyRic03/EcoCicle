@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Marketplace de Itens Usados</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <h1>Marketplace de Itens Usados</h1>
+</header>
+
+<main>
+  <section id="announce-section">
+    <h2>Anunciar Produto</h2>
+    <form id="announce-form">
+      <input type="text" id="seller-name" placeholder="Seu nome" required />
+      <input type="text" id="product-name" placeholder="Nome do produto" required />
+      <textarea id="product-desc" placeholder="Descrição do produto" required></textarea>
+      <input type="number" id="product-price" placeholder="Preço (R$)" min="0" step="0.01" required />
+      <button type="submit">Anunciar</button>
+    </form>
+  </section>
+
+  <section id="products-section">
+    <h2>Produtos Disponíveis</h2>
+    <div id="products-list"></div>
+  </section>
+</main>
+
+<script>
+  // Simula armazenamento local para os anúncios
+  let products = JSON.parse(localStorage.getItem('products') || '[]');
+
+  const productsList = document.getElementById('products-list');
+  const announceForm = document.getElementById('announce-form');
+
+  function renderProducts() {
+    productsList.innerHTML = '';
+    if (products.length === 0) {
+      productsList.innerHTML = '<p>Nenhum produto anunciado.</p>';
+      return;
+    }
+    products.forEach((prod, idx) => {
+      const div = document.createElement('div');
+      div.className = 'product';
+
+      div.innerHTML = `
+        <h3>${prod.name}</h3>
+        <p><strong>Vendedor:</strong> ${prod.seller}</p>
+        <p>${prod.desc}</p>
+        <p><strong>Preço:</strong> R$ ${parseFloat(prod.price).toFixed(2)}</p>
+        <button onclick="startChat(${idx})">Comprar / Chat</button>
+      `;
+      productsList.appendChild(div);
+    });
+  }
+
+  announceForm.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const seller = document.getElementById('seller-name').value.trim();
+    const name = document.getElementById('product-name').value.trim();
+    const desc = document.getElementById('product-desc').value.trim();
+    const price = parseFloat(document.getElementById('product-price').value);
+
+    products.push({ seller, name, desc, price });
+    localStorage.setItem('products', JSON.stringify(products));
+
+    announceForm.reset();
+    renderProducts();
+  });
+
+  function startChat(productIndex) {
+    // Armazena índice do produto e quem é o comprador na sessão para o chat
+    sessionStorage.setItem('chatProductIndex', productIndex);
+    sessionStorage.setItem('chatBuyerName', prompt('Qual seu nome para o chat?') || 'Comprador');
+    window.location.href = 'chat.html';
+  }
+
+  renderProducts();
+</script>
+
+</body>
+</html>

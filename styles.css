@@ -1,0 +1,139 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f9f9f9;
+}
+
+header {
+  background: #2a7ae2;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+main {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+h1, h2, h3 {
+  margin-top: 0;
+}
+
+#announce-section, #products-section, #chat-section {
+  background: white;
+  padding: 15px;
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
+
+form input, form textarea {
+  width: 100%;
+  padding: 8px;
+  margin: 6px 0 12px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 14px;
+  resize: vertical;
+}
+
+form button {
+  background: #2a7ae2;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+form button:hover {
+  background: #155db2;
+}
+
+#products-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.product {
+  background: #eef3fc;
+  border-radius: 6px;
+  padding: 15px;
+  flex: 1 1 250px;
+  box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product h3 {
+  margin-bottom: 6px;
+}
+
+.product button {
+  margin-top: 10px;
+  background: #28a745;
+}
+
+.product button:hover {
+  background: #1e7e34;
+}
+
+#chat-box {
+  background: #f0f4ff;
+  height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+}
+
+.msg {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  max-width: 80%;
+  word-wrap: break-word;
+}
+
+.msg.buyer {
+  background: #d1e7dd;
+  align-self: flex-start;
+}
+
+.msg.seller {
+  background: #bee5eb;
+  align-self: flex-end;
+  text-align: right;
+}
+
+#chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+#chat-form input[type="text"] {
+  flex-grow: 1;
+}
+
+#address-section textarea {
+  height: 60px;
+}
+
+#address-section button {
+  background: #ffc107;
+  color: black;
+  margin-top: 6px;
+}
+
+#address-section button:hover {
+  background: #e0a800;
+}

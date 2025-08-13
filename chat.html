@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chat do Marketplace</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <h1>Chat Marketplace</h1>
+</header>
+
+<main>
+  <section id="chat-section">
+    <h2>Conversa</h2>
+    <div id="chat-box"></div>
+
+    <form id="chat-form">
+      <input type="text" id="chat-input" placeholder="Digite sua mensagem" autocomplete="off" required />
+      <button type="submit">Enviar</button>
+    </form>
+
+    <div id="address-section" style="display:none;">
+      <h3>Vendedor, envie seu endereço para o comprador:</h3>
+      <textarea id="address-input" placeholder="Digite o endereço"></textarea>
+      <button id="send-address-btn">Enviar Endereço</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Dados carregados da sessão
+  const productIndex = sessionStorage.getItem('chatProductIndex');
+  const buyerName = sessionStorage.getItem('chatBuyerName') || 'Comprador';
+
+  if (productIndex === null) {
+    alert('Nenhum produto selecionado para chat.');
+    window.location.href = 'index.html';
+  }
+
+  // Recupera produtos do localStorage
+  const products = JSON.parse(localStorage.getItem('products') || '[]');
+  const product = products[productIndex];
+
+  if (!product) {
+    alert('Produto não encontrado.');
+    window.location.href = 'index.html';
+  }
+
+  const chatBox = document.getElementById('chat-box');
+  const chatForm = document.getElementById('chat-form');
+  const chatInput = document.getElementById('chat-input');
+  const addressSection = document.getElementById('address-section');
+  const addressInput = document.getElementById('address-input');
+  const sendAddressBtn = document.getElementById('send-address-btn');
+
+  // Simulando conversa armazenada localmente (em sessionStorage)
+  let chatKey = `chat_${productIndex}`;
+  let chatMessages = JSON.parse(sessionStorage.getItem(chatKey) || '[]');
+
+  function renderChat() {
+    chatBox.innerHTML = '';
+    chatMessages.forEach(msg => {
+      const div = document.createElement('div');
+      div.className = msg.sender === 'buyer' ? 'msg buyer' : 'msg seller';
+      div.textContent = `${msg.sender === 'buyer' ? buyerName : product.seller}: ${msg.text}`;
+      chatBox.appendChild(div);
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  chatForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    // Mensagem do comprador
+    chatMessages.push({ sender: 'buyer', text });
+    sessionStorage.setItem(chatKey, JSON.stringify(chatMessages));
+    renderChat();
+    chatInput.value = '';
+
+    // Simula resposta automática do vendedor após 1s
+    setTimeout(() => {
+      const sellerReply = generateSellerReply(text);
+      if (sellerReply) {
+        chatMessages.push({ sender: 'seller', text: sellerReply });
+        sessionStorage.setItem(chatKey, JSON.stringify(chatMessages));
+        renderChat();
+        // Exibe área de envio de endereço se vender o produto
+        if (sellerReply.toLowerCase().includes('endereço')) {
+          addressSection.style.display = 'block';
+        }
+      }
+    }, 1000);
+  });
+
+  function generateSellerReply(buyerMsg) {
+    const msg = buyerMsg.toLowerCase();
+    if (msg.includes('comprar') || msg.includes('quero')) {
+      return 'Obrigado pelo interesse! Posso te enviar o endereço para retirar o produto.';
+    }
+    if (msg.includes('preço')) {
+      return `O preço é R$ ${product.price.toFixed(2)}.`;
+    }
+    if (msg.includes('endereço')) {
+      return 'Ainda não enviei o endereço. Vou enviar assim que puder.';
+    }
+    return 'Estou aqui para ajudar! Qualquer dúvida, me pergunte.';
+  }
+
+  sendAddressBtn.addEventListener('click', () => {
+    const addr = addressInput.value.trim();
+    if (!addr) return alert('Digite o endereço antes de enviar.');
+
+    chatMessages.push({ sender: 'seller', text: `Endereço para retirada: ${addr}` });
+    sessionStorage.setItem(chatKey, JSON.stringify(chatMessages));
+    renderChat();
+    addressInput.value = '';
+    alert('Endereço enviado para o comprador!');
+  });
+
+  renderChat();
+</script>
+
+</body>
+</html>
